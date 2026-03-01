@@ -1,0 +1,9 @@
+RewriteEngine On
+
+# 图片代理规则 - 将 /images/ 路径代理到 img.php
+RewriteRule ^images/(.+)$ /img.php?path=$1 [L,QSA]
+
+# 原有的其他规则
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule . /index.php [L] 

@@ -1,0 +1,24 @@
+app:
+    name: renren-client
+    desc: 'renren-client service'
+mysql:
+    host: 127.0.0.1
+    port: 3306
+    database: renrenshop
+    username: renrenshop
+    password: vCsczjFFSDjv4QlgePrVf0BEaD1JsLOXdhGVYJYyxOk=
+redis:
+    host: 127.0.0.1
+    port: 6379
+    password: null
+    database: 11
+    permanentDatabase: 12
+http:
+    port: 2021
+authorize:
+    auth_code: avwGFLcEyciebs3hr0ftX072kaIXijin
+    site_id: 203595
+project:
+    path: /www/wwwroot/v5.itapgo.com
+    php: /www/server/php/72/bin/php
+    domain: v5.itapgo.com

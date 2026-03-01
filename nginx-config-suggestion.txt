@@ -1,0 +1,79 @@
+# Nginx配置建议 - 解决小程序图片问题
+
+# 方案1：在现有站点配置中添加server_name
+# 编辑 /www/server/panel/vhost/nginx/v5.itapgo.com.conf
+
+server {
+    listen 80;
+    listen 443 ssl http2;
+    
+    # 添加旧域名到server_name中
+    server_name v5.itapgo.com mposs.tapgo.me;
+    
+    # SSL配置保持不变
+    ssl_certificate /path/to/your/ssl.crt;
+    ssl_certificate_key /path/to/your/ssl.key;
+    
+    # 网站根目录
+    root /www/wwwroot/v5.itapgo.com/public;
+    index index.php index.html;
+    
+    # 特殊处理图片请求
+    location ~* ^/image/.*\.(jpg|jpeg|png|gif|webp)$ {
+        # 如果请求来自 mposs.tapgo.me，重写到代理服务
+        if ($host = "mposs.tapgo.me") {
+            rewrite ^/(.*)$ /img.php?path=$1 last;
+        }
+        
+        # 正常处理其他请求
+        try_files $uri $uri/ /index.php?$query_string;
+    }
+    
+    # PHP处理
+    location ~ \.php$ {
+        fastcgi_pass unix:/tmp/php-cgi-74.sock;
+        fastcgi_index index.php;
+        include fastcgi.conf;
+    }
+    
+    # 其他配置...
+}
+
+# 方案2：创建单独的server块处理旧域名
+server {
+    listen 80;
+    listen 443 ssl http2;
+    server_name mposs.tapgo.me;
+    
+    # 使用相同的SSL证书
+    ssl_certificate /path/to/your/ssl.crt;
+    ssl_certificate_key /path/to/your/ssl.key;
+    
+    # 所有请求都重定向到新的代理服务
+    location / {
+        return 301 https://v5.itapgo.com/img.php?path=$request_uri;
+    }
+}
+
+# 方案3：简单的反向代理（推荐）
+server {
+    listen 80;
+    listen 443 ssl http2;
+    server_name mposs.tapgo.me;
+    
+    # 使用相同的SSL证书
+    ssl_certificate /path/to/your/ssl.crt;
+    ssl_certificate_key /path/to/your/ssl.key;
+    
+    # 代理所有请求到图片代理服务
+    location / {
+        proxy_pass https://v5.itapgo.com/img.php?path=$request_uri;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}
+
+# 重启Nginx命令
+# systemctl reload nginx 
